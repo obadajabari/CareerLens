@@ -1,0 +1,48 @@
+Global AI Job Market Intelligence - dataset licence
+====================================================
+
+Dataset version: 0.2.0-staging
+Release date: 2026-12-03
+
+THE DATA
+--------
+The records in this dataset are derived from Stapply Open Job Market Data,
+which its publisher dedicates to the public domain under CC0 1.0
+(https://www.stapply.ai/terms).
+
+Accordingly, the compiled data in this dataset is released under
+CC0 1.0 Universal (Public Domain Dedication):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+WHAT THAT COVERS, AND WHAT IT DOES NOT
+--------------------------------------
+Stapply's CC0 dedication covers the rights Stapply holds. Job advertisements
+are written by the employers that published them, and employer copyright in
+the advertisement text is NOT waived by that dedication.
+
+For that reason this dataset contains NO verbatim employer advertisement text.
+It publishes factual metadata (titles, companies, locations, salary figures,
+dates, URLs) together with structured annotations derived from the
+advertisements (normalised skills, education level, experience requirements).
+Every record carries source_url so the original advertisement can be read at
+its source.
+
+Company names, logos and trade marks belong to their respective owners.
+
+THE CODE
+--------
+The collection and enrichment pipeline that produced this dataset is released
+separately under the MIT Licence.
+
+ATTRIBUTION
+-----------
+Attribution is not required by CC0, but is appreciated:
+
+  Global AI Job Market Intelligence (Global AI Jobs Observatory).
+  Job posting metadata sourced from Stapply Open Job Market Data (CC0 1.0).
+
+NO WARRANTY
+-----------
+The data is provided as is, without warranty of any kind. Advertisements may
+be incomplete, out of date or duplicated, and a listed vacancy may already be
+closed. See README.md for measured coverage and known limitations.

@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareerLens | AI Career Path Prediction</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:28px 5%;max-width:1240px;background:#f5f6f0;color:#172e32;font:16px/1.5 system-ui,sans-serif}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #ced8d1;padding-bottom:18px}strong{font-size:22px;letter-spacing:-1px}strong span{color:#007269}small,.hint{color:#526966;font-size:13px}h1{font-size:clamp(30px,4vw,49px);line-height:1.1;letter-spacing:-.05em;margin:32px 0 10px}p{margin:8px 0 18px}h2{font-size:18px;margin:0 0 12px}main{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:24px 0}section{background:white;border:1px solid #dce3dd;border-radius:20px;padding:26px;min-width:0}section+section{background:#123838;color:#f6faf7}button,input{font:inherit;font-size:14px;border:1px solid #ccd7d4;border-radius:9px;padding:8px 11px;background:white;color:inherit;max-width:100%}button{cursor:pointer;margin:3px 4px 3px 0}button:hover{border-color:#007269;background:#ebf7f4}button.tag{color:#005a53;background:#dcf4ed;border:0;font-weight:600}input{display:block;width:100%;padding:12px;margin:12px 0}#options{max-height:172px;overflow:auto}#picked{min-height:55px;margin-bottom:8px}nav{justify-content:flex-start;flex-wrap:wrap;gap:4px}nav button{background:transparent} .row{margin:14px 0 6px;font-size:15px}.bar{background:#325454;border-radius:6px;height:9px;overflow:hidden}.bar div{height:100%;background:#9bbfbc}.bar:first-of-type div{background:#cbf494}#scores article:first-child .bar div{background:#cbf494}#scores article:first-child .row{color:#cbf494;font-weight:700}#scores{margin:18px 0 24px}section+section small{color:#b8d1cc}#why{border-top:1px solid #48706a;padding-top:16px;font-size:14px}footer{font-size:13px;line-height:1.8;color:#486160}button#clear{border:0;text-decoration:underline;font-size:13px} @media(max-width:790px){main{grid-template-columns:1fr}section{padding:18px}header small{font-size:11px;text-align:right}}
+</style>
+<header><strong>Career<span>Lens</span></strong><small>AI CAREER PATH PREDICTION &nbsp; / &nbsp; 01</small></header>
+<h1>Which role fits this skill set?</h1>
+<p>Explore how five types of AI job ads differ. Change a skill to see how the ranking shifts.</p>
+<nav><small>Try an example</small><button>Analytics</button><button>Data pipelines</button><button>Model deployment</button><button>Research</button></nav>
+<main><section><div class="row" style="margin-top:0"><h2 id="count">Skills</h2><button id="clear">Clear all</button></div><div id="picked"></div>
+<label for="find" class="hint">Add a skill from the training vocabulary</label>
+<input type="search" id="find" placeholder="Search Python, SQL, AWS…" autocomplete="off"><div id="options"></div></section>
+<section><small>ROLE MATCH &nbsp; / &nbsp; LOGISTIC REGRESSION</small><div id="scores" aria-live="polite"></div><div id="why"></div></section></main>
+<footer>Hasan Muhtaseb &amp; Obada Jabari &nbsp; · &nbsp; Palestine Polytechnic University<br>
+Test accuracy 73.3% &nbsp; · &nbsp; Macro F1 0.691 &nbsp; · &nbsp; 4,329 held-out ads<br>
+Scores describe patterns in job ads. They do not measure hiring chances, personal ability or career suitability.</footer>
+<script>
+const M=__MODEL__;
+const $=id=>document.getElementById(id), selected=new Set();
+const order=M.terms.map((s,i)=>i).sort((a,b)=>M.frequency[b]-M.frequency[a]);
+function button(parent,label,fn,cls=''){
+ const b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=cls;$(parent).append(b)
+}
+function choices(){
+ const q=$('find').value.trim().toLowerCase();$('options').replaceChildren();
+ for(const i of order.filter(i=>!selected.has(i)&&M.terms[i].toLowerCase().includes(q)))
+ button('options','+ '+M.terms[i],()=>{selected.add(i);$('find').value='';render()});
+ if(!$('options').children.length)$('options').textContent='No matching skills.';
+}
+function render(){
+ $('count').textContent='Selected skills ('+selected.size+')';$('picked').replaceChildren();
+ for(const i of selected)button('picked',M.terms[i]+' ×',()=>{selected.delete(i);render()},'tag');
+ choices();$('scores').replaceChildren();$('why').textContent='';
+ if(!selected.size){$('scores').textContent='Select skills or try an example to compare roles.';return}
+ const logits=M.bias.map((b,c)=>[...selected].reduce((s,i)=>s+M.weights[c][i],b));
+ const exp=logits.map(x=>Math.exp(x-Math.max(...logits))),total=exp.reduce((a,b)=>a+b);
+ const rank=logits.map((_,i)=>i).sort((a,b)=>logits[b]-logits[a]);
+ for(const c of rank){
+  const pct=(100*exp[c]/total).toFixed(1);let row=document.createElement('article');
+  row.innerHTML='<div class="row"><span></span><b>'+pct+'%</b></div><div class="bar"><div style="width:'+pct+'%"></div></div>';
+  row.querySelector('span').textContent=M.classes[c];$('scores').append(row);
+ }
+ const delta=i=>M.weights[rank[0]][i]-M.weights[rank[1]][i];
+ const pos=[...selected].filter(i=>delta(i)>0).sort((i,j)=>delta(j)-delta(i)).slice(0,3);
+ $('why').textContent=selected.size<3?'A short list gives limited evidence. Add more skills for context.':pos.length?'Selected skills favoring the first role over the second, by coefficient difference: '+pos.map(i=>M.terms[i]).join(', ')+'.':'The intercept favors the first role. No selected skill favors it over the runner-up.';
+}
+const examples=['Python;SQL;Statistics;Pandas;A/B Testing','SQL;Apache Spark;ETL / ELT;Airflow;Data Modeling;dbt','Docker;Kubernetes;CI/CD;Model Serving;Terraform;AWS','Research Publication;PyTorch;Reinforcement Learning;Computer Vision'];
+function reset(){selected.clear();$('find').value='';$('options').scrollTop=0}
+document.querySelectorAll('nav button').forEach((b,n)=>b.onclick=()=>{reset();for(const t of examples[n].split(';')){const i=M.terms.indexOf(t);if(i>=0)selected.add(i)}render()});
+$('find').oninput=()=>{$('options').scrollTop=0;choices()};$('clear').onclick=()=>{reset();render()};document.querySelector('nav button').click();
+</script></html>
